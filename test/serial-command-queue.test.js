@@ -109,3 +109,22 @@ test('blocks subsequent commands after a response timeout until the late reply a
 	queue.complete(sent[0].token)
 	assert.equal(queue.blocked, false)
 })
+
+test('cancels superseded pending camera refreshes without touching the active request', () => {
+	const { dropped, queue, sent } = createQueue()
+	const activeRefresh = { internalRefresh: true, generation: 1 }
+	const oldRefresh = { internalRefresh: true, generation: 1 }
+	const newRefresh = { internalRefresh: true, generation: 2 }
+
+	queue.enqueue(Buffer.from('81090435ff', 'hex'), activeRefresh, 'inquiry')
+	queue.enqueue(Buffer.from('81090443ff', 'hex'), oldRefresh, 'inquiry')
+	queue.enqueue(Buffer.from('81090444ff', 'hex'), newRefresh, 'inquiry')
+
+	const cancelled = queue.cancelPending((job) =>
+		job.contexts.every((context) => context.internalRefresh && context.generation < 2)
+	)
+
+	assert.equal(cancelled, 1)
+	assert.equal(sent.length, 1)
+	assert.deepEqual(dropped, [{ context: oldRefresh, code: 0x41 }])
+})

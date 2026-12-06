@@ -14,10 +14,12 @@ test('maps port-specific VISCA IDs onto the serial camera bus', () => {
 	assert.equal(translateViscaIdForSerial(command, { localPort: 52382 }, { port_udp: 52381 })[0], 0x82)
 })
 
-test('uses the shared PVW camera ID for the first UDP port', () => {
+test('uses the shared PVW camera ID on every UDP port', () => {
 	const command = Buffer.from('8109044300ff', 'hex')
+	const settings = { port_udp: 52381, customViscaId: 4 }
 
-	assert.equal(translateViscaIdForSerial(command, { localPort: 52381 }, { port_udp: 52381, customViscaId: 4 })[0], 0x84)
+	assert.equal(translateViscaIdForSerial(command, { localPort: 52381 }, settings)[0], 0x84)
+	assert.equal(translateViscaIdForSerial(command, { localPort: 52382 }, settings)[0], 0x84)
 })
 
 test('normalizes serial replies from cameras 2 through 7 for the IP controller', () => {
