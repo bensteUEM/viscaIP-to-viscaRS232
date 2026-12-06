@@ -6,8 +6,8 @@ The bridge preserves each controller request's VISCA-IP sequence number when rep
 
 ## Requirements and startup
 
-1. Install Node.js.
-2. In the project directory, run `npm install`.
+1. Install Node.js `22.23.5` or newer (use the latest patch of a supported LTS release).
+2. In the project directory, run `yarn install`.
 3. Check `config.json` and update the serial device path if needed.
 4. Start the bridge with `node index.js`.
 

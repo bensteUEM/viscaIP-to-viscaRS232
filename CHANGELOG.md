@@ -13,3 +13,7 @@
 - Routed camera ACK, completion, and error responses to the controller that issued the command.
 - Applied the shared PVW camera ID to requests on every configured UDP port.
 - Forwarded VISCA syntax errors to the originating controller instead of only logging them.
+
+### Security
+
+- Removed npm dependencies that shadow Node.js built-ins, declared the directly used serialport parser, and raised the minimum Node.js version to 22.23.5.
