@@ -6,7 +6,7 @@
 
 - Added validated VISCA-IP framing and per-request response sequence handling.
 - Added a bounded serial command queue with red/blue gain coalescing and priority for queued PTZ stop commands.
-- Added camera status inquiries for white-balance mode and red/blue gain after a shared PVW camera change.
+- Added camera status inquiries for VS-PTC-IP-relevant positions, focus, exposure, compensation, white balance, and gain after a shared PVW camera change.
 
 ### Fixed
 

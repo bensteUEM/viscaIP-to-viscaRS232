@@ -3,10 +3,26 @@ const test = require('node:test')
 
 const { CameraStateCache, createCameraRefreshInquiries } = require('../lib/camera-state')
 
-test('builds white-balance, red-gain, and blue-gain inquiries for the selected camera', () => {
+test('builds the controller-relevant VISCA status inquiries for the selected camera', () => {
 	assert.deepEqual(
 		createCameraRefreshInquiries(4).map((message) => message.toString('hex')),
-		['84090435ff', '84090443ff', '84090444ff']
+		[
+			'84090612ff',
+			'84090447ff',
+			'84090438ff',
+			'84090448ff',
+			'84090439ff',
+			'8409044aff',
+			'8409044bff',
+			'8409044cff',
+			'8409044dff',
+			'8409043eff',
+			'8409044eff',
+			'84090433ff',
+			'84090435ff',
+			'84090443ff',
+			'84090444ff',
+		]
 	)
 })
 

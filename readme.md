@@ -55,7 +55,11 @@ For example, to select camera 4, replace `XX` with `04`:
 01 20 00 06 00 00 00 00 80 01 00 04 04 FF
 ```
 
-This selection is held in memory and resets when the bridge restarts. On a selection change, the bridge queries the selected camera for white-balance mode, red gain, and blue gain. It caches valid results until another VISCA command invalidates the cache.
+This selection is held in memory and resets when the bridge restarts. On a selection change, the bridge queries the camera for the state exposed by the VS-PTC-IP controls: pan/tilt and zoom positions, focus mode and position, exposure mode, shutter, iris, gain, brightness, exposure compensation, backlight compensation, white-balance mode, and red/blue gain. Successful results are cached until another VISCA command invalidates the cache. Camera errors for unsupported inquiries are logged and are not cached.
+
+These inquiries cover the camera values corresponding to the VS-PTC-IP's documented direct controls. Pan/tilt and zoom speed controls are sent as movement-command parameters; they are not persistent camera state with a standard VISCA inquiry. The bridge therefore cannot read the controller's current speed-knob values back from the camera. Controller-local values, such as a selected preset display, are not camera inquiries either.
+
+The CV620-BK4's support for each inquiry depends on its firmware. Unsupported inquiries that return a VISCA error are logged and skipped; a query that receives no response pauses the serial queue under the timeout behavior below.
 
 The bridge does not send unsolicited state replies. Cached status is returned when a controller makes the corresponding inquiry. This avoids sending a VISCA-IP reply without a matching controller request and sequence number.
 
@@ -77,7 +81,7 @@ Only one new serial request is written at a time because camera replies do not c
 
 ## Hardware notes
 
-The original project setup used a DSD TECH SH-U10 USB-to-serial adapter and a Marshall CV-620-Cable07 camera cable. Adapter and camera compatibility depends on the specific wiring and serial settings in your installation.
+The original project setup used a DSD TECH SH-U10 USB-to-serial adapter and a Marshall CV-620-Cable07 camera cable. Adapter and camera compatibility depends on the specific wiring and serial settings in your installation. See Marshall's [VS-PTC-IP feature list](https://marshall-usa.com/discontinued/Accessories/VS-PTC-IP.php) and [CV620-IP product information](https://marshall-usa.com/discontinued/cameras/CV620-IP.php).
 
 ## Code layout
 
