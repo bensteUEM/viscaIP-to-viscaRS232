@@ -1,0 +1,31 @@
+const assert = require('node:assert/strict')
+const test = require('node:test')
+
+const {
+	isTallyCommand,
+	responseCameraAddress,
+	translateViscaIdForIp,
+	translateViscaIdForSerial,
+} = require('../lib/bridge')
+
+test('maps port-specific VISCA IDs onto the serial camera bus', () => {
+	const command = Buffer.from('810106010303ff', 'hex')
+
+	assert.equal(translateViscaIdForSerial(command, { localPort: 52382 }, { port_udp: 52381 })[0], 0x82)
+})
+
+test('uses the shared PVW camera ID for the first UDP port', () => {
+	const command = Buffer.from('8109044300ff', 'hex')
+
+	assert.equal(translateViscaIdForSerial(command, { localPort: 52381 }, { port_udp: 52381, customViscaId: 4 })[0], 0x84)
+})
+
+test('normalizes serial replies from cameras 2 through 7 for the IP controller', () => {
+	assert.equal(responseCameraAddress(0x82), 0xa0)
+	assert.equal(translateViscaIdForIp(Buffer.from('a0500203ff', 'hex'))[0], 0x90)
+})
+
+test('recognizes only CV620 tally commands as locally acknowledged', () => {
+	assert.equal(isTallyCommand(Buffer.from('81017e010a0102ff', 'hex')), true)
+	assert.equal(isTallyCommand(Buffer.from('81017e010a0104ff', 'hex')), false)
+})

@@ -1,11 +1,7 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
 
-const {
-	createViscaIpMessage,
-	createViscaIpResponse,
-	parseViscaIpMessage,
-} = require('../lib/visca-ip')
+const { createViscaIpMessage, createViscaIpResponse, parseViscaIpMessage } = require('../lib/visca-ip')
 
 test('parses VISCA-IP command headers, payload, and sequence', () => {
 	const message = Buffer.from('011000058765432181090400ff', 'hex')
