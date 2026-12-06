@@ -10,7 +10,8 @@
 		"browser"
 	],
 	"scripts": {
-		"format": "prettier --write ."
+		"format": "prettier --write .",
+		"test": "node --test"
 	},
 	"license": "MIT",
 	"repository": {
