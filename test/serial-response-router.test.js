@@ -75,3 +75,22 @@ test('warns and leaves no fabricated response for unmatched serial replies', () 
 	assert.equal(delivered.length, 0)
 	assert.deepEqual(warnings, ['Received VISCA ACK without a matching command'])
 })
+
+test('does not match completions across cameras or socket numbers', () => {
+	const { delivered, router, warnings } = createRouter()
+	const context = { client: 'marshall', sequence: 0x12345678 }
+
+	router.addCommand(Buffer.from('810106010303ff', 'hex'), context)
+	router.handle(Buffer.from('9041ff', 'hex'))
+	router.handle(Buffer.from('9052ff', 'hex'))
+
+	assert.equal(delivered.length, 1)
+	assert.deepEqual(warnings, ['Received VISCA completion without a matching ACK'])
+
+	router.handle(Buffer.from('a051ff', 'hex'))
+	assert.equal(delivered.length, 1)
+	assert.deepEqual(warnings, [
+		'Received VISCA completion without a matching ACK',
+		'Received VISCA completion without a matching ACK',
+	])
+})
