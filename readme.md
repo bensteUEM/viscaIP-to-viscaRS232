@@ -13,6 +13,8 @@ The bridge preserves each controller request's VISCA-IP sequence number when rep
 
 Run the automated tests with `npm test`.
 
+Use `SIGINT` or `SIGTERM` to stop the process cleanly; the bridge closes its UDP sockets, serial port, timers, and log stream before exiting.
+
 ## Configuration
 
 The bridge reads `config.json`. Current defaults are:
