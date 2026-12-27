@@ -4,7 +4,7 @@ const os = require('node:os')
 const path = require('node:path')
 const test = require('node:test')
 
-const { configureFile, formatLog, log } = require('../lib/logger')
+const { closeFile, configureFile, formatLog, log } = require('../lib/logger')
 
 test('formats structured logs with timestamp, level, event, and fields', () => {
 	const line = formatLog('info', 'serial.tx', { transaction: 12, bytes: '81040720ff' })
@@ -14,13 +14,14 @@ test('formats structured logs with timestamp, level, event, and fields', () => {
 	assert.match(line, /bytes=81040720ff/)
 })
 
-test('clears and writes configured log files on startup', () => {
+test('clears and writes configured log files on startup', async () => {
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'visca-logger-'))
 	const logPath = path.join(directory, 'bridge.log')
 	fs.writeFileSync(logPath, 'old output\n')
 
 	configureFile(logPath)
 	log('info', 'serial.tx', { transaction: 3, bytes: '81040720ff' })
+	await closeFile()
 
 	const content = fs.readFileSync(logPath, 'utf8')
 	assert.doesNotMatch(content, /old output/)
