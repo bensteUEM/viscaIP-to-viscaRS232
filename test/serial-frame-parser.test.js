@@ -1,0 +1,32 @@
+const assert = require('node:assert/strict')
+const test = require('node:test')
+
+const { SerialFrameParser } = require('../lib/serial-frame-parser')
+
+test('splits concatenated serial frames and carries incomplete bytes across chunks', () => {
+	const frames = []
+	const parser = new SerialFrameParser((frame) => frames.push(frame))
+
+	parser.push(Buffer.from('9041ffa051', 'hex'))
+	parser.push(Buffer.from('ff', 'hex'))
+
+	assert.deepEqual(
+		frames.map((frame) => frame.toString('hex')),
+		['9041ff', 'a051ff']
+	)
+})
+
+test('resets incomplete state after parser reset', () => {
+	const frames = []
+	const parser = new SerialFrameParser((frame) => frames.push(frame))
+
+	parser.push(Buffer.from([0xff]))
+	parser.push(Buffer.from('9041', 'hex'))
+	parser.reset()
+	parser.push(Buffer.from('9051ff', 'hex'))
+
+	assert.deepEqual(
+		frames.map((frame) => frame.toString('hex')),
+		['9051ff']
+	)
+})
