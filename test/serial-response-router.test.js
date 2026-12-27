@@ -85,6 +85,26 @@ test('routes an error after ACK to the acknowledged command', () => {
 	assert.deepEqual(warnings, [])
 })
 
+test('preserves repeated ACK socket numbers until each completion arrives', () => {
+	const { delivered, router, warnings } = createRouter()
+	const first = { client: 'marshall', sequence: 1 }
+	const second = { client: 'companion', sequence: 2 }
+
+	router.addCommand(Buffer.from('810106010303ff', 'hex'), first)
+	router.handle(Buffer.from('9041ff', 'hex'))
+	router.addCommand(Buffer.from('810106010303ff', 'hex'), second)
+	router.handle(Buffer.from('9041ff', 'hex'))
+
+	router.handle(Buffer.from('9051ff', 'hex'))
+	router.handle(Buffer.from('9051ff', 'hex'))
+
+	assert.deepEqual(
+		delivered.filter(({ response }) => response[1] === 0x51).map(({ context }) => context.sequence),
+		[1, 2]
+	)
+	assert.deepEqual(warnings, [])
+})
+
 test('warns and leaves no fabricated response for unmatched serial replies', () => {
 	const { delivered, router, warnings } = createRouter()
 
