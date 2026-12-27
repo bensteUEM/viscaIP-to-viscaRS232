@@ -31,6 +31,27 @@ test('resets incomplete state after parser reset', () => {
 	)
 })
 
+test('drops oversized incomplete buffers and reports overflow', () => {
+	let overflowLength = null
+	const parser = new SerialFrameParser(
+		() => {},
+		() => {},
+		{
+			maxBufferLength: 8,
+			onOverflow: (length) => {
+				overflowLength = length
+			},
+		}
+	)
+
+	parser.push(Buffer.from('9041', 'hex'))
+	parser.push(Buffer.from('00000000000000', 'hex'))
+
+	assert.equal(overflowLength, 8)
+	parser.push(Buffer.from('9051ff', 'hex'))
+	assert.equal(parser.buffer.length, 0)
+})
+
 test('reports standalone terminators separately from complete frames', () => {
 	let standaloneCount = 0
 	const frames = []
