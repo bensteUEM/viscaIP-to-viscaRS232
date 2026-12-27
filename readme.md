@@ -23,6 +23,17 @@ The bridge reads `config.json`. Current defaults are:
 | `port_udp_count` | `2`            | Number of consecutive UDP ports to open.              |
 | `port_serial`    | `/dev/ttyUSB0` | Serial adapter device path.                           |
 | `baudRate`       | `9600`         | Serial baud rate. If omitted, the bridge uses `9600`. |
+| `log_file`       | Not set        | Optional log-file path. The file is cleared at startup. |
+
+To keep structured logs on disk, set `log_file` in `config.json`:
+
+```json
+{
+	"log_file": "visca-bridge.log"
+}
+```
+
+Relative paths are resolved from the process working directory. Console logging remains active, and all matching `LOG_LEVEL` entries are also written to the file.
 
 On Linux, use `dmesg \| grep tty` to help identify the serial device.
 
