@@ -30,3 +30,23 @@ test('resets incomplete state after parser reset', () => {
 		['9051ff']
 	)
 })
+
+test('reports standalone terminators separately from complete frames', () => {
+	let standaloneCount = 0
+	const frames = []
+	const parser = new SerialFrameParser(
+		(frame) => frames.push(frame),
+		() => {
+			standaloneCount += 1
+		}
+	)
+
+	parser.push(Buffer.from([0xff]))
+	parser.push(Buffer.from('9041ff', 'hex'))
+
+	assert.equal(standaloneCount, 1)
+	assert.deepEqual(
+		frames.map((frame) => frame.toString('hex')),
+		['9041ff']
+	)
+})
