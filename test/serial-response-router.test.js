@@ -67,6 +67,24 @@ test('routes serial errors to the oldest matching pending request', () => {
 	)
 })
 
+test('routes an error after ACK to the acknowledged command', () => {
+	const { delivered, router, warnings } = createRouter()
+	const context = { client: 'marshall', sequence: 0x12345678 }
+
+	router.addCommand(Buffer.from('810106010303ff', 'hex'), context)
+	router.handle(Buffer.from('9041ff', 'hex'))
+	router.handle(Buffer.from('906002ff', 'hex'))
+
+	assert.deepEqual(
+		delivered.map(({ context: sent, response }) => [[sent.client, sent.sequence], response.toString('hex')]),
+		[
+			[['marshall', 0x12345678], '9041ff'],
+			[['marshall', 0x12345678], '906002ff'],
+		]
+	)
+	assert.deepEqual(warnings, [])
+})
+
 test('warns and leaves no fabricated response for unmatched serial replies', () => {
 	const { delivered, router, warnings } = createRouter()
 
