@@ -6,6 +6,7 @@ const {
 	responseCameraAddress,
 	translateViscaIdForIp,
 	translateViscaIdForSerial,
+	validateConfig,
 } = require('../lib/bridge')
 
 test('maps port-specific VISCA IDs onto the serial camera bus', () => {
@@ -30,4 +31,33 @@ test('normalizes serial replies from cameras 2 through 7 for the IP controller',
 test('recognizes only CV620 tally commands as locally acknowledged', () => {
 	assert.equal(isTallyCommand(Buffer.from('81017e010a0102ff', 'hex')), true)
 	assert.equal(isTallyCommand(Buffer.from('81017e010a0104ff', 'hex')), false)
+})
+
+test('accepts the documented configuration and rejects invalid ranges', () => {
+	assert.deepEqual(
+		validateConfig({
+			port_udp: 52381,
+			port_udp_count: 2,
+			port_serial: '/dev/ttyUSB0',
+			baudRate: 9600,
+			log_file: '',
+		}),
+		[]
+	)
+
+	assert.deepEqual(
+		validateConfig({
+			port_udp: 65535,
+			port_udp_count: 2,
+			port_serial: '',
+			baudRate: 0,
+			log_file: 123,
+		}),
+		[
+			'configured UDP port range exceeds 65535',
+			'port_serial must be a non-empty string',
+			'baudRate must be an integer from 1200 to 4000000',
+			'log_file must be a string or empty',
+		]
+	)
 })
